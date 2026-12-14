@@ -30,6 +30,13 @@
   dt{color:var(--redup)}
   dd{overflow-wrap:anywhere;white-space:pre-line}
   a{display:block;margin-top:16px;color:var(--aksen)}
+  h3{margin:24px 0 4px;text-align:left}
+  #info{text-align:left;color:var(--redup);font-size:.85rem;margin-bottom:8px}
+  #teman{list-style:none;text-align:left;max-height:420px;overflow-y:auto}
+  #teman button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);color:var(--teks);font-weight:400;margin-top:8px;padding:8px 12px}
+  #teman img{width:48px;height:48px;border-radius:50%;background:var(--kartu)}
+  #teman span{min-width:0;overflow-wrap:anywhere}
+  #teman small{display:block;color:var(--redup)}
   footer{text-align:center;color:var(--redup);font-size:.8rem;margin-top:24px}
 </style>
 </head>
@@ -57,6 +64,9 @@
       <dt>Status</dt><dd id="banned"></dd>
       <dt>Bio</dt><dd id="bio"></dd>
     </dl>
+    <h3>Daftar teman</h3>
+    <p id="info"></p>
+    <ul id="teman"></ul>
     <a id="link" target="_blank" rel="noopener">Buka profil di Roblox</a>
   </section>
   <footer>Data publik dari API Roblox. Bukan situs resmi Roblox.</footer>
@@ -83,6 +93,7 @@ async function cek(nama) {
     $("banned").textContent = d.isBanned ? "Diblokir (banned)" : "Aktif";
     $("bio").textContent = d.description || "-";
     $("link").href = "https://www.roblox.com/users/" + d.id + "/profile";
+    tampilTeman(d);
     $("hasil").hidden = false;
     $("status").textContent = "";
     history.replaceState(null, "", "?u=" + encodeURIComponent(d.name));
@@ -91,6 +102,32 @@ async function cek(nama) {
       ? "Gagal terhubung ke server" : e.message;
   }
   $("tombol").disabled = false;
+}
+
+function tampilTeman(d) {
+  const list = d.friendList;
+  $("teman").textContent = "";
+  $("info").textContent = list === null ? "Daftar teman tidak bisa diambil (mungkin disembunyikan)."
+    : list.length === 0 ? "Tidak ada teman yang bisa ditampilkan."
+    : "Menampilkan " + list.length + " teman. Tekan untuk mengintip.";
+  for (const t of list || []) {
+    const tombol = document.createElement("button");
+    tombol.type = "button";
+    const img = document.createElement("img");
+    img.alt = "";
+    img.loading = "lazy";
+    if (t.foto) img.src = t.foto;
+    const teks = document.createElement("span");
+    teks.textContent = t.displayName;
+    const kecil = document.createElement("small");
+    kecil.textContent = "@" + t.name;
+    teks.append(kecil);
+    tombol.append(img, teks);
+    tombol.onclick = () => { $("u").value = t.name; scrollTo(0, 0); cek(t.name); };
+    const li = document.createElement("li");
+    li.append(tombol);
+    $("teman").append(li);
+  }
 }
 
 $("form").addEventListener("submit", (e) => {
